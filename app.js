@@ -48,7 +48,8 @@ function table(id,head,rows){
 const gains=[['1.0','2.4','2.1'],['1.2','1.0','2.7'],['1.1','2.4','1.4']]
 table('#overview',[T('主干','Backbone'),...ds],[0,2,1].flatMap(m=>[[models[m],...scores.map(d=>d[2*m][0].toFixed(1))],['+ RangeProto',...scores.map((d,i)=>'<b>'+d[2*m+1][0].toFixed(1)+'</b> <span class="good">(+'+gains[m][i]+')</span>')]]))
 $('#charts').innerHTML=pic('bars','Validation mIoU')+pic('ring','Class-wise IoU gains')
-$('#charts').insertAdjacentHTML('afterend','<figcaption>'+T('深色柱段表示 mIoU 增益。右侧圆环按类别展示 IoU 变化，非线性刻度放大小幅差异。','Dark segments show mIoU gains. The radial plot shows per-class changes on an inverse hyperbolic sine scale.')+'</figcaption>')
+$('#charts').querySelectorAll('img').forEach(img=>{img.loading='eager';img.fetchPriority='high'})
+$('#charts').insertAdjacentHTML('afterend','<figcaption>'+T('深色柱段为 mIoU 增益，环图显示逐类变化。点击放大。','Dark segments show mIoU gains. The ring shows per-class IoU changes on an asinh scale. Click to zoom.')+'</figcaption>')
 table('#refs',[T('方法','Method'),T('会议','Venue'),...ds.slice(0,2),'Semantic<wbr>KITTI'],[
 ['2DPASS','ECCV 2022','79.5','—','69.3'],['SphereFormer','CVPR 2023','78.4','69.9','67.8'],['Sonata','CVPR 2025','81.7','72.9','72.6'],['SP²T','ICCV 2025','81.2','71.9','71.7'],['DOS','AAAI 2026','81.5','73.3','73.1'],['D-DITR','3DV 2026','80.9','71.6','—'],['PointINS','CVPR 2026','81.1','—','72.7'],['IPFP','CVPR 2026','81.4','72.4','71.1'],['Utonia','ICML 2026','82.2','71.4','72.0'],['UGSP','ECCV 2026','82.2','72.1','73.8'],['FlexPT','—','81.7','—','71.2'],
 ...[0,2,1].map(m=>[models[m]+' + RangeProto', T('本文','Ours'), ...scores.map(d=>d[2*m+1][0].toFixed(1))])
@@ -104,14 +105,31 @@ let init=true;tabs('#bench',ds,j=>animate(j,init));init=false
 onceVisible($('.race'),()=>animate(chosen))
 $('#replay').onclick=()=>animate(chosen)
 
+const reel=[["行人", "Pedestrians", "SemanticKITTI", "PTv3", 852, 7243, 7509, 4], ["自行车", "Bicycle", "Waymo", "SPVCNN", 20, 379, 388, 1], ["骑行者", "Bicyclist", "SemanticKITTI", "PTv3", 295, 1758, 1865, 12], ["骑行者", "Bicyclist", "Waymo", "LitePT-S", 0, 2689, 2847, 3], ["摩托车", "Motorcycle", "SemanticKITTI", "LitePT-S", 239, 2941, 3065, 16], ["远距摩托车", "Far motorcycle", "Waymo", "LitePT-S", 0, 188, 194, 2]]
+$('.chapters').innerHTML=[...reel,[ '汇总','Summary' ]].map(([zh,eng,d],i)=>
+ '<button data-time="'+(6*i)+'"><span>00:'+String(6*i).padStart(2,'0')+(d?' · '+(d==='Waymo'?'Waymo':'KITTI'):'')+'</span>'+T(zh,eng)+'</button>'
+).join('')
 const film=$('#film'), chapters=[...document.querySelectorAll('.chapters button')]
 function playFilm(at){
  if(typeof at==='number')film.currentTime=at
  film.play().catch(()=>{})
 }
 $('.actions [href="#demo"]').addEventListener('click',()=>playFilm(0))
+let focused=-1
 function updateChapter(){
  const chapter=chapters.filter(b=>Number(b.dataset.time)<=film.currentTime).pop()
+ const i=chapters.indexOf(chapter)
+ if(i<0||i===focused)return
+ focused=i
+ const info=$('#sceneResult')
+ if(i===reel.length){
+  info.innerHTML='<b>'+T('六个场景的目标点召回率对比','Target point recall in six selected scenes')+'</b>'
+ }else{
+  const [z,e,d,m,b,r,n,count]=reel[i]
+  const pct=x=>(100*x/n).toFixed(1)+'%'
+  info.innerHTML='<strong>'+pct(b)+' <span>→ '+pct(r)+'</span></strong><div><b>'+d+' · '+m+' · '+T(z,e)+'</b><small>'+
+   T(count+' 帧合计 '+n.toLocaleString('en-US')+' 个目标点，正确分类数从 '+b.toLocaleString('en-US')+' 增至 '+r.toLocaleString('en-US')+'。', 'Correctly classified points increased from '+b.toLocaleString('en-US')+' to '+r.toLocaleString('en-US')+' out of '+n.toLocaleString('en-US')+' across '+count+(count===1?' scan.':' scans.'))+'</small></div>'
+ }
  chapters.forEach(b=>b.setAttribute('aria-current',b===chapter?'true':'false'))
 }
 chapters.forEach(b=>b.onclick=()=>playFilm(+b.dataset.time))

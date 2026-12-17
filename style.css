@@ -40,3 +40,52 @@ h2{text-wrap:balance}.hero h2{max-width:94%}.scene{margin-left:-2%}#highlights{d
  #refs th:nth-child(4){width:14%}
  #refs th:nth-child(5){width:18%}
 }
+
+.hero{grid-template-columns:39% 59%;gap:2%;padding-block:38px 30px}
+.hero h1{font-size:clamp(3.25rem,5.9vw,5.25rem)}
+.hero h2{font-size:clamp(1.22rem,1.78vw,1.62rem)}
+.feature{margin:0;min-width:0}
+#charts{display:grid;grid-template-columns:44% 53%;gap:3%;align-items:center;margin:0}
+#charts .pic{background:none;border-radius:0}
+#charts img{transition:transform .25s}
+#charts .pic:hover img{transform:translateY(-3px)}
+.feature figcaption{font-size:.79rem;margin:10px 0 0}
+.inspect{margin:20px 0}
+.inspect .scene{max-width:720px;margin:0 auto 25px}
+.inspect #scan{bottom:0}
+#demo{padding-top:48px}
+#demo h2{margin-bottom:6px}
+.filmintro{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 19px}
+.filmintro p{margin:0}
+.filmintro a{font-weight:600;white-space:nowrap;color:var(--teal)}
+.chapters{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:10px}
+.chapters button{display:flex;flex-direction:column;align-items:center;padding:8px 0;line-height:1.5;font-size:.92rem}
+.chapters button span{font-size:.77rem;font-weight:400;color:#9eb6c9}
+.chapters button[aria-current=true] span{color:#b2f7eb}
+.filmnote{margin:17px 0 12px;min-height:56px}
+.filmnote strong{font-variant-numeric:tabular-nums;min-width:8em}
+@media(max-width:1020px){
+ .hero{grid-template-columns:41% 57%}
+ .hero h1{font-size:5.85vw}
+ .hero .actions a{padding:10px 12px;font-size:.88rem}
+ .intro p{font-size:1rem}
+ .chapters button{font-size:.78rem}
+}
+@media(max-width:760px){
+ .hero{padding:27px 0 20px;display:flex;gap:22px}
+ .hero h1{font-size:clamp(2.9rem,13vw,4.8rem)}
+ .hero h2{font-size:clamp(1.1rem,5vw,1.5rem)}
+ .hero .actions{margin-top:14px}
+ .intro p{margin:0;font-size:.94rem}
+ .feature figcaption{font-size:.76rem}
+ .filmintro{display:block;font-size:.92rem}
+ .filmintro p{font-size:.92rem;margin-bottom:5px}
+ .chapters{grid-template-columns:repeat(4,1fr);padding:6px}
+ .chapters button{padding:6px 2px;white-space:normal;font-size:.76rem}
+ .chapters button:last-child{grid-column:span 2}
+ .filmnote{min-height:105px}
+ .filmnote strong{font-size:1.6rem}
+ .filmnote small{font-size:.86rem}
+}
+@media(max-width:1000px){.chapters button span{font-size:.68rem}}
+@media(max-width:430px){.chapters button span{font-size:clamp(.54rem,2.48vw,.68rem)}}
