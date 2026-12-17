@@ -1,16 +1,17 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RangeProto — LiDAR Semantic Segmentation</title><meta name="description" content="Range-conditioned prototype supervision for LiDAR semantic segmentation. Explore matched scans, validation results and inference costs on three benchmarks."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=3">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RangeProto — LiDAR Semantic Segmentation</title><meta name="description" content="Range-conditioned prototype supervision for LiDAR semantic segmentation. Explore matched scans, validation results and inference costs on three benchmarks."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
 <header><div class="wrap nav"><a href="#top" class="brand"><img src="mark.svg" width="32" height="32" alt="">RangeProto</a><nav><a href="#demo" data-en="Demos">动态演示</a><a href="#method" data-en="Method">方法</a><a href="#results" data-en="Results">实验结果</a><a href="#gallery" data-en="Gallery">可视化</a></nav><button id="lang" data-en="中文">EN</button></div></header>
 <main id="top"><div class="wrap hero"><div class="intro"><div class="kicker">LiDAR Semantic Segmentation</div>
 <h1>Range<span>Proto</span></h1>
-<h2 data-en="Range-aware LiDAR segmentation">让远处的稀疏点云也能被识别</h2>
-<p data-en="RangeProto improves all nine backbone–dataset pairs by adapting supervision to class and distance. The inference network stays unchanged.">按类别和距离调整训练监督，提升行人、两轮车和骑行者的分割精度。三种主干在三个数据集上均有提升，推理网络保持不变。</p>
-<div class="actions"><a class="primary" href="#demo"><svg viewBox="0 0 20 20" width="17" height="17"><path fill="currentColor" d="M4 2L18 10L4 18Z"/></svg><span data-en="Watch 41s demo">观看演示 · 41 秒</span></a><a href="#results" data-en="Results">实验结果</a></div></div>
-<figure class="feature"><div class="figpair" id="charts"></div></figure></div>
+<h2 data-en="Plug-and-play supervision with range-conditioned prototypes">距离感知监督，让点云分割看得更远</h2>
+<p data-en="LiDAR returns get sparser with distance. RangeProto adapts supervision to each class and range during training, leaving the inference network unchanged.">目标越远，激光雷达能采到的点越少。RangeProto 在训练时按类别和距离调整监督权重，提升分割精度，推理时沿用原网络。</p>
+<div class="actions"><a class="primary" href="#demo"><svg viewBox="0 0 20 20" width="17" height="17"><path fill="currentColor" d="M4 2L18 10L4 18Z"/></svg><span data-en="Watch demo">观看演示</span></a><a href="#results" data-en="Explore results">查看实验结果</a></div></div>
+<div class="scene"><img id="street" alt="SemanticKITTI sequence 08, frame 3877" src="assets/street.webp"><div class="switch" id="scan"><button data-en="LiDAR input">原始点云</button><button class="on" data-en="Prediction">分割结果</button></div></div></div>
 <div class="wrap stats">
 <div><strong>9<span>/9</span></strong><label data-en="Backbone–dataset pairs improved">主干与数据集组合均提升</label></div>
 <div><strong>+1.0–2.7 <small>pp</small></strong><label data-en="Validation mIoU gain">验证集 mIoU 提升</label></div>
 <div><strong>+5.0 <small>pp</small></strong><label data-en="Best mIoU gain at ≥40 m">远距 mIoU 最大提升（≥40 m）</label></div>
 <div><strong>0</strong><label data-en="Extra inference operations">新增推理算子</label></div></div>
+<figure class="wrap feature"><div class="figpair" id="charts"></div></figure>
 <section class="wrap" id="demo"><div class="kicker">Prediction replay &nbsp; / &nbsp; 00:41</div>
 <h2 data-en="Small objects and long-tail classes">小目标与长尾类别分割对比</h2>
 <div class="filmintro"><p data-en="Six selected scenes from SemanticKITTI and Waymo. Compare the same points across the baseline, RangeProto and ground truth.">精选 SemanticKITTI 与 Waymo 的六个场景，同步对照基线、RangeProto 和标注真值。</p>
@@ -42,7 +43,7 @@
 <h3 data-en="Training and inference costs">训练与推理开销</h3><div id="eff"></div>
 <p data-en="On nuScenes (RTX 4090, batch size 1), training adds 13–14 ms per iteration, excluding data loading and epoch-end estimation. Peak inference memory is unchanged and single-view throughput differs by less than 1%.">nuScenes 实测（RTX 4090，批大小 1），每次训练迭代增加 13–14 ms，不含数据加载和轮末统计。三种主干的推理峰值显存均保持不变，单视图吞吐量变化小于 1%。</p></section>
 <section class="wrap" id="gallery"><div class="kicker">Qualitative results</div><h2 data-en="Full-scene comparisons">完整场景对比</h2>
-<p data-en="The first column shows the scan and ground truth. Each following column pairs the baseline above with RangeProto below. Open any figure to zoom.">首列为输入点云与真值，其余三列分别对应三种主干。每组上行为基线，下行为 RangeProto。点击图片可放大查看。</p><details class="inspect"><summary data-en="Explore the LiDAR input and prediction">切换查看原始点云与分割结果</summary><div class="scene"><img id="street" alt="SemanticKITTI sequence 08, frame 3877" src="assets/street.webp"><div class="switch" id="scan"><button data-en="LiDAR input">原始点云</button><button class="on" data-en="Prediction">分割结果</button></div></div></details><div id="gals" class="switch tabs"></div><div id="photos"></div></section>
+<p data-en="The first column shows the scan and ground truth. Each following column pairs the baseline above with RangeProto below. Open any figure to zoom.">首列为输入点云与真值，其余三列分别对应三种主干。每组上行为基线，下行为 RangeProto。点击图片可放大查看。</p><div id="gals" class="switch tabs"></div><div id="photos"></div></section>
 </main><footer><div class="wrap"><strong>RangeProto</strong><span>nuScenes · Waymo Open Dataset · SemanticKITTI</span><a href="#top" data-en="Back to top">回到顶部</a></div></footer>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form><div><img alt=""></div></dialog>
-<script src="data.js"></script><script src="app.js?v=3"></script></html>
+<script src="data.js"></script><script src="app.js?v=5"></script><script src="chart-motion.js?v=5"></script></html>

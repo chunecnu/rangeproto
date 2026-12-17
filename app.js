@@ -49,7 +49,7 @@ const gains=[['1.0','2.4','2.1'],['1.2','1.0','2.7'],['1.1','2.4','1.4']]
 table('#overview',[T('主干','Backbone'),...ds],[0,2,1].flatMap(m=>[[models[m],...scores.map(d=>d[2*m][0].toFixed(1))],['+ RangeProto',...scores.map((d,i)=>'<b>'+d[2*m+1][0].toFixed(1)+'</b> <span class="good">(+'+gains[m][i]+')</span>')]]))
 $('#charts').innerHTML=pic('bars','Validation mIoU')+pic('ring','Class-wise IoU gains')
 $('#charts').querySelectorAll('img').forEach(img=>{img.loading='eager';img.fetchPriority='high'})
-$('#charts').insertAdjacentHTML('afterend','<figcaption>'+T('深色柱段为 mIoU 增益，环图显示逐类变化。点击放大。','Dark segments show mIoU gains. The ring shows per-class IoU changes on an asinh scale. Click to zoom.')+'</figcaption>')
+$('#charts').insertAdjacentHTML('afterend','<figcaption>'+T('深色柱段表示 mIoU 增益。右侧圆环按类别展示 IoU 变化，非线性刻度放大小幅差异。','Dark segments show mIoU gains. The radial plot shows per-class changes on an inverse hyperbolic sine scale.')+'</figcaption>')
 table('#refs',[T('方法','Method'),T('会议','Venue'),...ds.slice(0,2),'Semantic<wbr>KITTI'],[
 ['2DPASS','ECCV 2022','79.5','—','69.3'],['SphereFormer','CVPR 2023','78.4','69.9','67.8'],['Sonata','CVPR 2025','81.7','72.9','72.6'],['SP²T','ICCV 2025','81.2','71.9','71.7'],['DOS','AAAI 2026','81.5','73.3','73.1'],['D-DITR','3DV 2026','80.9','71.6','—'],['PointINS','CVPR 2026','81.1','—','72.7'],['IPFP','CVPR 2026','81.4','72.4','71.1'],['Utonia','ICML 2026','82.2','71.4','72.0'],['UGSP','ECCV 2026','82.2','72.1','73.8'],['FlexPT','—','81.7','—','71.2'],
 ...[0,2,1].map(m=>[models[m]+' + RangeProto', T('本文','Ours'), ...scores.map(d=>d[2*m+1][0].toFixed(1))])
