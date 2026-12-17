@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RangeProto — LiDAR Semantic Segmentation</title><meta name="description" content="Range-conditioned prototype supervision for LiDAR semantic segmentation. Explore matched scans, validation results and inference costs on three benchmarks."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<header><div class="wrap nav"><a href="#top" class="brand"><img src="mark.svg" width="32" height="32" alt="">RangeProto</a><nav><a href="#demo" data-en="Demos">动态演示</a><a href="#method" data-en="Method">方法</a><a href="#results" data-en="Results">实验结果</a><a href="#gallery" data-en="Gallery">可视化</a></nav><button id="lang" data-en="中文">EN</button></div></header>
+<main id="top"><div class="wrap hero"><div class="intro"><div class="kicker">LiDAR Semantic Segmentation</div>
+<h1>Range<span>Proto</span></h1>
+<h2 data-en="Plug-and-play supervision with range-conditioned prototypes">距离感知监督，让点云分割看得更远</h2>
+<p data-en="LiDAR returns get sparser with distance. RangeProto adapts supervision to each class and range during training, leaving the inference network unchanged.">目标越远，激光雷达能采到的点越少。RangeProto 在训练时按类别和距离调整监督权重，提升分割精度，推理时沿用原网络。</p>
+<div class="actions"><a class="primary" href="#demo"><svg viewBox="0 0 20 20" width="17" height="17"><path fill="currentColor" d="M4 2L18 10L4 18Z"/></svg><span data-en="Watch demo">观看演示</span></a><a href="#results" data-en="Explore results">查看实验结果</a></div></div>
+<div class="scene"><img id="street" alt="SemanticKITTI sequence 08, frame 3877" src="assets/street.webp"><div class="switch" id="scan"><button data-en="LiDAR input">原始点云</button><button class="on" data-en="Prediction">分割结果</button></div></div></div>
+<div class="wrap stats">
+<div><strong>9<span>/9</span></strong><label data-en="Backbone–dataset pairs improved">主干与数据集组合均提升</label></div>
+<div><strong>+1.0–2.7 <small>pp</small></strong><label data-en="Validation mIoU gain">验证集 mIoU 提升</label></div>
+<div><strong>+5.0 <small>pp</small></strong><label data-en="Best mIoU gain at ≥40 m">远距 mIoU 最大提升（≥40 m）</label></div>
+<div><strong>0</strong><label data-en="Extra inference operations">新增推理算子</label></div></div>
+<section class="wrap" id="demo"><div class="kicker">Prediction replay</div><h2 data-en="One vehicle across 70 consecutive scans">同一辆车的 70 帧分割对比</h2>
+<div class="screen">
+<video id="film" playsinline muted controls preload="metadata" aria-label="SemanticKITTI 08 | LitePT-S | 002531–002600" poster="assets/continuous.webp" src="assets/continuous.mp4"></video>
+<div class="chapters">
+<button data-time="0" data-en="00:00  Approach">00:00　接近</button>
+<button data-time="9" data-en="00:09  Alongside">00:09　车侧</button>
+<button data-time="14" data-en="00:14  Receding">00:14　远离</button>
+<button data-time="23.4" data-en="00:23  Results">00:23　汇总</button>
+<a href="assets/continuous.mp4" download="RangeProto-SemanticKITTI-08.mp4" data-en="Download MP4 ↓">下载 MP4 ↓</a>
+</div></div>
+<div class="filmnote"><strong>25.9% <span>→ 86.3%</span></strong>
+<div><b data-en="Point recall for the highlighted vehicle">高亮车辆的点级召回率</b><small data-en="LitePT-S on SemanticKITTI validation sequence 08, scans 2531–2600. Correctly labeled points out of 410,244 annotated points on one selected vehicle (other-vehicle). Shown at 3 scans per second.">SemanticKITTI 验证序列 08，第 2531–2600 帧。统计 LitePT-S 在选定车辆（其他车辆）的 410,244 个标注点中分类正确的比例。每秒回放 3 帧扫描。</small></div></div>
+<details id="extras"><summary data-en="More examples from Waymo and SemanticKITTI">更多 Waymo 和 SemanticKITTI 局部对比</summary>
+<div class="switch tabs" id="cases"></div>
+<div class="player"><div class="cols"><b>Baseline</b><b>+ RangeProto</b><b data-en="Ground truth">标注真值</b></div><video playsinline controls muted loop preload="metadata" aria-label="Baseline, RangeProto and ground truth"></video><div class="cols counts"></div></div>
+<div class="controls"><div id="frame"></div><div id="steps"><button id="prev" data-en="Previous">上一帧</button><button id="key" data-en="Key frame">关键帧</button><button id="next" data-en="Next">下一帧</button></div></div>
+<div class="legend"><span data-en="Correct target">正确目标点</span><span data-en="Missed target">漏分</span><span data-en="False positive">误分为目标</span><span data-en="Context">背景</span></div>
+<p id="story"></p><small data-en="Selected local windows on the validation split. Counts refer to correctly classified target points inside the crop, not IoU. Clips play slowly for inspection.">精选验证集局部窗口。计数表示窗口内分类正确的目标点数，不代表 IoU。连续片段采用慢放。</small></details></section>
+<section class="wrap" id="method"><div class="kicker">Method</div><h2 data-en="When does range help?">何时应该让距离参与监督？</h2>
+<p data-en="A single class mean can hide features at rarely observed ranges. Separate prototypes at those ranges have few examples. RangeProto corrects the shared mean only as far as the observations support, then asks whether that correction helps distinguish the class.">全局类别中心容易忽略观测稀少的距离区间，在这些区间单独估计原型又缺少样本。RangeProto 从全局中心出发，先估计有多少距离差异值得保留，再判断这些差异能否帮助分清类别。</p>
+<div id="methods" class="switch tabs"><button data-en="Overview">整体框架</button><button data-en="Prototype estimation">原型估计</button><button data-en="Supervision allocation">监督分配</button></div><div id="methodfig"></div><p id="explainer"></p>
+<details><summary data-en="Read the abstract">阅读论文摘要</summary><p data-en="In LiDAR semantic segmentation, global class prototypes can obscure systematic feature shifts at sparsely sampled ranges, where observations are often too scarce to estimate separate prototypes reliably. Even a reliably estimated shift may do little to improve class discrimination, and a lower prototype classification loss need not yield a better feature update for segmentation. We introduce RangeProto, a plug-and-play training method that distinguishes the reliability of prototype estimates from their utility as supervision. RangeProto models within-class variation as a continuous, range-dependent residual from the global class mean and scales it according to accumulated local support and consistency across scenes. We allocate a fixed auxiliary loss weight by class and range through paired comparisons of prototypes from other training scenes, adjusting the allocation only when discrimination gain and relative gradient alignment favor the same reference. Across three backbones on nuScenes, Waymo, and SemanticKITTI, RangeProto improves validation mean intersection over union by 1.0–2.7 percentage points in all nine settings without adding learnable parameters or inference operations.">在 LiDAR 语义分割中，全局类别原型可能掩盖稀疏距离区间的系统性特征偏移，而这些区间又缺少足够的观测来可靠估计独立原型。即使偏移可靠，也未必有助于区分类别。降低原型分类损失所产生的特征更新也未必更有利于分割。RangeProto 将原型估计的可靠性与监督效用分开建模。我们以全局类别均值为参照，用连续残差描述随距离变化的类内特征，并根据局部观测支持和跨场景一致性调节残差幅度。通过跨场景配对比较，仅当判别收益与相对梯度对齐优势支持同一种参照时，才在固定的辅助损失总权重下按类别和距离调整监督份额。三种主干在三个数据集上的九组验证 mIoU 均提高了 1.0–2.7 个百分点，无需新增可学习参数或推理算子。</p></details></section>
+<section id="results" class="wrap"><div class="kicker">Validation results</div><h2 data-en="Three datasets, three backbones">三个数据集，三种主干</h2>
+<p data-en="Validation mIoU improves across all nine comparisons. The largest increase is 2.7 percentage points for LitePT-S on SemanticKITTI.">九组对照的验证集 mIoU 均有提升。LitePT-S 在 SemanticKITTI 上提升最多，从 67.8% 提升至 70.5%。</p>
+<div id="overview"></div><small data-en="mIoU (%). Gains in percentage points (pp) use values before rounding.">mIoU 单位为 %。括号内为四舍五入前计算的增益，单位为百分点（pp）。</small>
+<div class="figpair" id="charts"></div>
+<details open><summary data-en="RangeProto and published methods">RangeProto 与其他方法对比</summary><div id="refs"></div><small data-en="Validation mIoU (%) under each method’s evaluation protocol. Bold marks the highest score per dataset. A dash indicates an unreported score.">各方法按各自评测协议报告的验证集 mIoU（%）。黑体标出每个数据集的最高分，横杠表示未列出结果。</small></details>
+<h3 data-en="Class-level IoU">逐类 IoU</h3><p data-en="163 of 171 class comparisons improve. On Waymo, motorcyclist IoU increases by 11.8–19.4 points across the three backbones.">171 项逐类对比中有 163 项提升。Waymo 上，三种主干的摩托车骑行者 IoU 提升了 11.8–19.4 个百分点。</p>
+<div id="highlights"></div><div class="selects"><select id="dataset" aria-label="Dataset"></select><select id="backbone" aria-label="Backbone"></select><button id="sort"></button></div><div id="classes"></div>
+<small data-en="Class deltas use one-decimal values from the appendix.">逐类增益按论文附录中保留一位小数的 IoU 计算。</small>
+<h3 data-en="Performance by distance">分距离评测</h3><div id="range"></div><p data-en="All 27 single-view comparisons improve. Near, mid and far denote 0–20 m, 20–40 m and ≥40 m. On nuScenes, LitePT-S gains 5.0 points at long range.">单视图下，近距（0–20 m）、中距（20–40 m）和远距（≥40 m）的 27 组对比均有提升。nuScenes 上 LitePT-S 的远距 mIoU 提升 5.0 个百分点。</p>
+<h3 data-en="Training and inference costs">训练与推理开销</h3><div id="eff"></div>
+<p data-en="On nuScenes (RTX 4090, batch size 1), training adds 13–14 ms per iteration, excluding data loading and epoch-end estimation. Peak inference memory is unchanged and single-view throughput differs by less than 1%.">nuScenes 实测（RTX 4090，批大小 1），每次训练迭代增加 13–14 ms，不含数据加载和轮末统计。三种主干的推理峰值显存均保持不变，单视图吞吐量变化小于 1%。</p></section>
+<section class="wrap" id="gallery"><div class="kicker">Qualitative results</div><h2 data-en="Full-scene comparisons">完整场景对比</h2>
+<p data-en="The first column shows the scan and ground truth. Each following column pairs the baseline above with RangeProto below. Open any figure to zoom.">首列为输入点云与真值，其余三列分别对应三种主干。每组上行为基线，下行为 RangeProto。点击图片可放大查看。</p><div id="gals" class="switch tabs"></div><div id="photos"></div></section>
+</main><footer><div class="wrap"><strong>RangeProto</strong><span>nuScenes · Waymo Open Dataset · SemanticKITTI</span><a href="#top" data-en="Back to top">回到顶部</a></div></footer>
+<dialog><form method="dialog"><button aria-label="Close">×</button></form><div><img alt=""></div></dialog>
+<script src="data.js"></script><script src="app.js"></script></html>
