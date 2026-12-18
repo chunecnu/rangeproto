@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RangeProto — LiDAR Semantic Segmentation</title><meta name="description" content="Range-conditioned prototype supervision for LiDAR semantic segmentation. Explore matched scans, validation results and inference costs on three benchmarks."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="sampling.css?v=6">
+<link rel="stylesheet" href="sampling.css?v=7">
 <header><div class="wrap nav"><a href="#top" class="brand"><img src="mark.svg" width="32" height="32" alt="">RangeProto</a><nav><a href="#sampling" data-en="Motivation">研究动机</a><a href="#demo" data-en="Demos">动态演示</a><a href="#method" data-en="Method">方法</a><a href="#results" data-en="Results">实验结果</a><a href="#gallery" data-en="Gallery">可视化</a></nav><button id="lang" data-en="中文">EN</button></div></header>
 <main id="top"><div class="wrap hero"><div class="intro"><div class="kicker">LiDAR Semantic Segmentation</div>
 <h1>Range<span>Proto</span></h1>
@@ -14,22 +14,29 @@
 <div><strong>0</strong><label data-en="Extra inference operations">新增推理算子</label></div></div>
 <figure class="wrap feature"><div class="figpair" id="charts"></div></figure>
 <section class="wrap" id="sampling">
-<div class="kicker">Motivation &nbsp; / &nbsp; Range bias</div>
-<div class="rphead"><h2 data-en="One car, three ranges. Which view dominates?">同一辆车，哪个距离的观测更能代表它？</h2><button id="rpreplay">↻ 重播</button></div>
-<p data-en="At a fixed angular resolution of 0.2°, beam spacing grows with range. Watch the wheels and windows lose definition.">固定激光束角间隔为 0.2°，距离越远，光束之间的间距越大。观察车轮和车窗，看看哪些细节逐渐消失。</p>
-<div id="rpcars"></div>
-<p data-en="With fewer returns, the same car can produce different features. Losing wheel and rider contours can also make bicycles and motorcycles harder to distinguish.">几何细节减少，同一辆车在网络中的特征也可能发生偏移。对自行车和摩托车，车轮与骑手轮廓的缺失还会让两类目标更难区分。</p>
-<div class="rpgrid">
-<div><h3 data-en="Which points shape the global mean?">哪些点决定了全局类别中心？</h3>
-<p data-en="Each car point has the same vote. Drag the slider to see how the near-range share pulls the mean toward nearby cars.">把所有汽车点的特征取平均时，每个点都占一票。近距点越多，全局中心就越偏向近距特征，越难代表远处的汽车。拖动滑块试试。</p>
-<label for="rpshare"><span data-en="Near-range points">近距点占比</span> <strong id="rppercent"></strong></label>
-<input type="range" id="rpshare" min="0" max="100" value="80">
-<div id="rpnumbers"></div>
+<div class="kicker">SemanticKITTI &nbsp; / &nbsp; Sequence 08</div>
+<h2 data-en="What disappears with distance?">目标越远，点云丢失了什么？</h2>
+<div id="rpintro"><p data-en="Follow one instance across scans. At a fixed angular resolution, the spacing between beams grows with range.">跟踪同一个目标。激光雷达角分辨率固定时，距离越远，相邻光束的间距越大。</p><div id="rptabs"></div></div>
+<div id="rpstage">
+<div id="rpviewer">
+<div id="rpmap"><img id="rpimage" alt="SemanticKITTI BEV"><svg viewBox="0 0 1360 720" aria-hidden="true" id="rpoverlay"></svg>
+<div id="rptime"></div><div id="rplive"></div></div>
+<div id="rpcontrols"><button id="rpplay"></button><input type="range" min="0" value="0" id="rpseek" aria-label="Scan"><span id="rpframe"></span></div>
 </div>
-<div><svg viewBox="0 0 410 174" id="rpplot" aria-hidden="true"></svg><div id="rpkey"></div></div>
+<div id="rppicks"></div>
 </div>
-<p class="rptake" data-en="RangeProto starts from the global mean and preserves range-specific shifts supported by observations across scenes. It adjusts supervision only when discrimination and gradient alignment favor the same prototype.">RangeProto 从全局中心出发，根据局部观测量和跨场景一致性保留距离差异。只有当类别判别收益与梯度对齐支持同一种原型时，才调整监督权重。</p>
-<small data-en="Illustration only. Top: simulated sampling of a flat silhouette at the same display scale. Bottom: a separate 1,000-point feature example, with mid and far counts in a 3:1 ratio.">原理示意。上图按相同比例展示平面车身轮廓的模拟采样。下图独立使用 1,000 个示例点，中远距点数按 3∶1 分配，非模型实测。</small>
+<p id="rpnote" data-en="Ground-truth labels · Bird’s-eye view with 20 m rings. Scans are ordered by range, with fixed magnification per instance. Viewpoint and occlusion also affect returns.">真值标注 · 俯视图每圈 20 m，按距离由近到远展示，同一目标的局部视图保持相同比例。视角和遮挡也会影响回波数量。</p>
+<div id="rpfeatures">
+<div><div class="kicker">LitePT-S &nbsp; / &nbsp; 72D features</div>
+<h3 data-en="Whose features dominate the mean?">全局中心更接近谁？</h3>
+<p id="rpstory"></p>
+<div id="rpmix"></div><div id="rpcounts"></div>
+<div id="rpweights"></div></div>
+<div><svg id="rpplot" viewBox="0 0 450 190" role="img" aria-label="Feature centers"></svg><div id="rpkey"></div></div>
+</div>
+<p id="rpwhy" data-en="RangeProto keeps a shared class center, adjusts it using reliable shifts across scenes, and increases range-specific supervision when both discrimination and gradient alignment favor it.">RangeProto 保留共享的类别中心，依据观测量和跨场景一致性修正距离偏移。当类别判别收益和梯度对齐都支持距离原型时，才增加它的监督权重。</p>
+<details><summary data-en="Data and projection details">数据来源与计算方式</summary>
+<p data-en="SemanticKITTI validation sequence 08. The top view shows selected instances. Below, we uniformly sample 160 of 4,071 scans and run LitePT-S baseline (epoch 33) without test-time augmentation or spatial clipping, using a 5 cm voxel grid. We average unit features before the segmentation head by ground-truth class and 3D range [0,20), [20,40), ≥40 m. Each plot shows the plane through its three means, preserving distances up to a common scale within the plot. Small dots show a subset of projected features (up to 5 per scan per bin and 160 visible per bin). Means use all points. The star is the mean before normalization. Equal range weighting is an illustrative comparison, not the RangeProto output.">上方为 SemanticKITTI 验证序列 08 的实例选例，距离取目标点质心到雷达原点的三维距离。下方从该序列 4,071 帧中等间隔抽取 160 帧，使用 LitePT-S 基线第 33 轮权重，5 cm 体素采样，不做空间裁剪和测试增强。按真值类别和三维距离分组，近距 [0,20)、中距 [20,40)、远距 ≥40 m。对分割头前的 72 维特征逐点单位化后取均值，在三个分段均值所在的平面内等比例展示，各类别单独缩放。小点为投影到该平面的特征样本，每帧每段最多抽取 5 点，图内每段最多显示 160 点。所有点均参与中心计算。星标表示单位化前的加权中心。距离段等权仅用于对照，不代表 RangeProto 输出。</p></details>
 </section>
 <section class="wrap" id="demo"><div class="kicker">Prediction replay &nbsp; / &nbsp; 00:41</div>
 <h2 data-en="Small objects and long-tail classes">小目标与长尾类别分割对比</h2>
@@ -65,4 +72,4 @@
 <p data-en="The first column shows the scan and ground truth. Each following column pairs the baseline above with RangeProto below. Open any figure to zoom.">首列为输入点云与真值，其余三列分别对应三种主干。每组上行为基线，下行为 RangeProto。点击图片可放大查看。</p><div id="gals" class="switch tabs"></div><div id="photos"></div></section>
 </main><footer><div class="wrap"><strong>RangeProto</strong><span>nuScenes · Waymo Open Dataset · SemanticKITTI</span><a href="#top" data-en="Back to top">回到顶部</a></div></footer>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form><div><img alt=""></div></dialog>
-<script src="data.js"></script><script src="app.js?v=5"></script><script src="chart-motion.js?v=5"></script><script src="sampling.js?v=6"></script></html>
+<script src="data.js"></script><script src="app.js?v=5"></script><script src="chart-motion.js?v=5"></script><script src="range-data.js?v=7"></script><script src="sampling.js?v=7"></script></html>
