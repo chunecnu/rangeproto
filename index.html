@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RangeProto — LiDAR Semantic Segmentation</title><meta name="description" content="Range-conditioned prototype supervision for LiDAR semantic segmentation. Explore matched scans, validation results and inference costs on three benchmarks."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=5">
-<header><div class="wrap nav"><a href="#top" class="brand"><img src="mark.svg" width="32" height="32" alt="">RangeProto</a><nav><a href="#demo" data-en="Demos">动态演示</a><a href="#method" data-en="Method">方法</a><a href="#results" data-en="Results">实验结果</a><a href="#gallery" data-en="Gallery">可视化</a></nav><button id="lang" data-en="中文">EN</button></div></header>
+<link rel="stylesheet" href="sampling.css?v=6">
+<header><div class="wrap nav"><a href="#top" class="brand"><img src="mark.svg" width="32" height="32" alt="">RangeProto</a><nav><a href="#sampling" data-en="Motivation">研究动机</a><a href="#demo" data-en="Demos">动态演示</a><a href="#method" data-en="Method">方法</a><a href="#results" data-en="Results">实验结果</a><a href="#gallery" data-en="Gallery">可视化</a></nav><button id="lang" data-en="中文">EN</button></div></header>
 <main id="top"><div class="wrap hero"><div class="intro"><div class="kicker">LiDAR Semantic Segmentation</div>
 <h1>Range<span>Proto</span></h1>
 <h2 data-en="Plug-and-play supervision with range-conditioned prototypes">距离感知监督，让点云分割看得更远</h2>
@@ -12,6 +13,24 @@
 <div><strong>+5.0 <small>pp</small></strong><label data-en="Best mIoU gain at ≥40 m">远距 mIoU 最大提升（≥40 m）</label></div>
 <div><strong>0</strong><label data-en="Extra inference operations">新增推理算子</label></div></div>
 <figure class="wrap feature"><div class="figpair" id="charts"></div></figure>
+<section class="wrap" id="sampling">
+<div class="kicker">Motivation &nbsp; / &nbsp; Range bias</div>
+<div class="rphead"><h2 data-en="One car, three ranges. Which view dominates?">同一辆车，哪个距离的观测更能代表它？</h2><button id="rpreplay">↻ 重播</button></div>
+<p data-en="At a fixed angular resolution of 0.2°, beam spacing grows with range. Watch the wheels and windows lose definition.">固定激光束角间隔为 0.2°，距离越远，光束之间的间距越大。观察车轮和车窗，看看哪些细节逐渐消失。</p>
+<div id="rpcars"></div>
+<p data-en="With fewer returns, the same car can produce different features. Losing wheel and rider contours can also make bicycles and motorcycles harder to distinguish.">几何细节减少，同一辆车在网络中的特征也可能发生偏移。对自行车和摩托车，车轮与骑手轮廓的缺失还会让两类目标更难区分。</p>
+<div class="rpgrid">
+<div><h3 data-en="Which points shape the global mean?">哪些点决定了全局类别中心？</h3>
+<p data-en="Each car point has the same vote. Drag the slider to see how the near-range share pulls the mean toward nearby cars.">把所有汽车点的特征取平均时，每个点都占一票。近距点越多，全局中心就越偏向近距特征，越难代表远处的汽车。拖动滑块试试。</p>
+<label for="rpshare"><span data-en="Near-range points">近距点占比</span> <strong id="rppercent"></strong></label>
+<input type="range" id="rpshare" min="0" max="100" value="80">
+<div id="rpnumbers"></div>
+</div>
+<div><svg viewBox="0 0 410 174" id="rpplot" aria-hidden="true"></svg><div id="rpkey"></div></div>
+</div>
+<p class="rptake" data-en="RangeProto starts from the global mean and preserves range-specific shifts supported by observations across scenes. It adjusts supervision only when discrimination and gradient alignment favor the same prototype.">RangeProto 从全局中心出发，根据局部观测量和跨场景一致性保留距离差异。只有当类别判别收益与梯度对齐支持同一种原型时，才调整监督权重。</p>
+<small data-en="Illustration only. Top: simulated sampling of a flat silhouette at the same display scale. Bottom: a separate 1,000-point feature example, with mid and far counts in a 3:1 ratio.">原理示意。上图按相同比例展示平面车身轮廓的模拟采样。下图独立使用 1,000 个示例点，中远距点数按 3∶1 分配，非模型实测。</small>
+</section>
 <section class="wrap" id="demo"><div class="kicker">Prediction replay &nbsp; / &nbsp; 00:41</div>
 <h2 data-en="Small objects and long-tail classes">小目标与长尾类别分割对比</h2>
 <div class="filmintro"><p data-en="Six selected scenes from SemanticKITTI and Waymo. Compare the same points across the baseline, RangeProto and ground truth.">精选 SemanticKITTI 与 Waymo 的六个场景，同步对照基线、RangeProto 和标注真值。</p>
@@ -46,4 +65,4 @@
 <p data-en="The first column shows the scan and ground truth. Each following column pairs the baseline above with RangeProto below. Open any figure to zoom.">首列为输入点云与真值，其余三列分别对应三种主干。每组上行为基线，下行为 RangeProto。点击图片可放大查看。</p><div id="gals" class="switch tabs"></div><div id="photos"></div></section>
 </main><footer><div class="wrap"><strong>RangeProto</strong><span>nuScenes · Waymo Open Dataset · SemanticKITTI</span><a href="#top" data-en="Back to top">回到顶部</a></div></footer>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form><div><img alt=""></div></dialog>
-<script src="data.js"></script><script src="app.js?v=5"></script><script src="chart-motion.js?v=5"></script></html>
+<script src="data.js"></script><script src="app.js?v=5"></script><script src="chart-motion.js?v=5"></script><script src="sampling.js?v=6"></script></html>
