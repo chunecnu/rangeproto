@@ -42,9 +42,17 @@
   clearTimeout(timer)
   const id=++token, a=data[active], [f,r,n,x,y]=a.frames[i], ox=active?1060:300
   const im=images[i]
+  im.fetchPriority='high'
+  if(!im.src)im.src='assets/range/'+f+'.webp'
+  el('map').classList.toggle('waiting',!im.complete)
+  label()
   function paint(){
    if(id!==token)return
+   el('map').classList.remove('waiting')
    el('image').src=im.src
+   for(let j=i+1;playing&&j<Math.min(i+4,images.length);j++){
+    if(!images[j].src)images[j].src='assets/range/'+a.frames[j][0]+'.webp'
+   }
    idx=i;el('seek').value=i
    el('time').textContent='08 / '+String(f).padStart(6,'0')
    el('live').textContent=r.toFixed(1)+' m  ·  '+n+T(' 点',' pts')
@@ -60,7 +68,14 @@
  }
  function select(k,run){
   clearTimeout(timer);active=k;press('tabs',k)
-  const a=data[k];images=a.frames.map(([i])=>{const img=new Image();img.src='assets/range/'+i+'.webp';return img})
+  const a=data[k];images=a.frames.map(()=>new Image())
+  el('live').textContent=T('加载中…','Loading…')
+  el('time').textContent=names[k]
+  el('overlay').innerHTML=''
+  el('image').removeAttribute('src')
+  el('seek').value=idx=0
+  el('frame').textContent='—'
+  for(const j of a.picks)images[j].src='assets/range/'+a.frames[j][0]+'.webp'
   el('seek').max=images.length-1
   el('picks').innerHTML=a.picks.map((i,j)=>{
    const [f,r,n]=a.frames[i]

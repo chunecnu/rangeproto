@@ -53,3 +53,4 @@
 }
 @media(prefers-reduced-motion:reduce){#sampling *{transition:none}}
 @media(max-width:480px){#rpkey{font-size:11px}}
+#rpimage:not([src]){visibility:hidden}#rpmap.waiting:after{content:"";position:absolute;bottom:0;height:3px;width:100%;background:#54cabf;left:0}
