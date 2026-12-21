@@ -36,12 +36,41 @@ const pic=(name,title)=>'<button class="pic" aria-label="'+T('放大 ','Enlarge 
 const modal=$('dialog'),zoom=$('dialog img')
 document.addEventListener('click',ev=>{if(ev.target.closest('.pic')){zoom.className='';zoom.src=ev.target.src||ev.target.querySelector('img').src;zoom.alt=ev.target.alt||'RangeProto';modal.showModal()}if(ev.target===modal)modal.close()})
 zoom.onclick=e=>{const x=e.offsetX/zoom.width,y=e.offsetY/zoom.height;zoom.classList.toggle('big');zoom.parentElement.scrollTo(zoom.width*x-modal.clientWidth/2,zoom.height*y-modal.clientHeight/2)}
+const methodFigures = [
+ {
+  image: 'overview',
+  alt: T('RangeProto 分割网络与训练辅助分支','Segmentation network and the RangeProto training branch'),
+  heading: T('两种原型共同指导训练，推理时沿用原网络','Two prototypes guide training. Inference uses the original network.'),
+  text: T(
+   '图中同一辆车在 5.8 米处轮廓清晰，到 34 米处只剩下稀疏的点。我们提取送入分割头的逐点特征，用两套原型分别对同一个点分类。全局原型（蓝色）概括不同距离下的共同特征，距离条件原型（绿色）保留当前距离下的特征差异。训练时，我们按类别和距离对两项分类损失加权。推理时移除图中下方的辅助分支，无需增加任何推理算子。',
+   'The same car has a clear outline at 5.8 m but only sparse returns at 34 m. We take point features just before the segmentation head and classify each sampled point using two sets of class prototypes. Global prototypes (blue) capture features shared across ranges. Range-conditioned prototypes (green) retain differences specific to the observed range. We weight the two classification losses by class and range during training. Removing the lower branch at inference leaves the original computation unchanged.'
+  )
+ },
+ {
+  image: 'estimate',
+  alt: T('点特征记忆和场景统计共同估计距离条件原型','Point memory and scene statistics for range-conditioned prototype estimation'),
+  heading: T('类别原型应随距离调整多少？','How far should a prototype shift with range?'),
+  text: T(
+   '以 25 米处的汽车点为例，我们按高斯权重把它的特征分配给多个距离锚点，其中 20 米和 30 米两个锚点权重最大。短期记忆跟踪各锚点的同类特征均值相对全局类别中心的偏移。长期记忆衡量观测是否充足（ρ），跨场景统计衡量偏移能否稳定复现（η）。我们用这两个权重调节偏移幅度，再按当前点的距离插值，修正全局中心，得到距离条件原型。',
+   'Consider a point on a car at 25 m. We use Gaussian weights to distribute its contribution across range anchors, giving the largest weights to the 20 m and 30 m anchors. Short-term memory tracks the shift of each local class mean from the global class mean. Long-term memory tracks how much evidence supports each shift (ρ). Scene statistics capture how consistently it recurs across scenes (η). We scale each shift by both factors, interpolate the shifts at the observed range, and apply the correction to the global mean.'
+  )
+ },
+ {
+  image: 'utility',
+  alt: T('跨场景比较分类损失与梯度对齐，确定下一轮监督份额','Cross-scene comparisons of loss and gradient alignment for the next epoch'),
+  heading: T('什么时候应该给距离条件原型更高的权重？','When should range-conditioned supervision receive more weight?'),
+  text: T(
+   '我们用其他训练场景构建两组冻结的参考原型，在同一标注点上比较它们的表现。相对全局原型，距离条件原型让分类损失降低了多少（U），让特征梯度与主分割梯度的对齐程度改善了多少（A）？按类别和距离锚点汇总各场景的结果后，两项均为正就提高下一轮距离条件原型的监督份额 q，均为负则降低 q。其余情况采用默认值 2/3。两项辅助损失的总权重保持不变。',
+   'We build two sets of frozen reference prototypes from other training scenes and compare them on the same labeled point. Relative to global prototypes, how much does range conditioning reduce classification loss (U) and improve feature gradient alignment with the segmentation gradient (A)? We aggregate both signals across scenes for each class and range anchor. Two positive signals raise the range-conditioned share q above 2/3 for the next epoch. Two negative signals lower it. Otherwise q defaults to 2/3. The total auxiliary loss weight stays fixed.'
+  )
+ }
+]
 tabs('#methods',null,i=>{
- $('#methodfig').innerHTML=pic(['overview','estimate','utility'][i],['RangeProto','Range-conditioned prototypes','Cross-scene allocation'][i])
- $('#explainer').textContent=[
- T('RangeProto 接入分割头之前的逐点特征。训练时，全局原型提供共享参照，距离条件原型保留局部差异。推理时只需要原主干和分割头。','RangeProto supervises the point features entering the segmentation head. Global prototypes share information across ranges, while range-conditioned prototypes capture local shifts. Only the original network runs at inference.'),
- T('高斯权重让相邻距离共享观测。短期特征均值确定偏移方向，长期累积的观测量和不同场景内偏移的一致性共同控制修正幅度。','Gaussian weights pool nearby observations. Short-term feature means determine the shift direction. Long-term support and consistency across scenes control its magnitude.'),
- T('利用其他训练场景构造冻结参照，在同一标注点上比较分类损失和梯度方向。只有两项证据倾向相同参照时，才调整该类别与距离下的监督配比。','Frozen references from other training scenes classify the same labeled point. Supervision shares change only when the loss reduction and relative gradient alignment favor the same reference.')][i]})
+ const {image,alt,heading,text}=methodFigures[i]
+ $('#methodfig').innerHTML=pic(image,alt)
+ $('#explainer strong').textContent=heading
+ $('#explainer p').textContent=text
+})
 function table(id,head,rows){
  $(id).innerHTML='<div class="table" tabindex="0"><table><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row[0].includes('+ RangeProto')?'plus':'')+'">'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
